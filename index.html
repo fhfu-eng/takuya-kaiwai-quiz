@@ -178,7 +178,7 @@
   <div id="result-screen" class="screen">
     <div class="result-eyebrow">診断結果</div>
     <div class="result-card" id="result-card">
-      <img id="res-img" class="res-img" src="" alt="">
+      <img id="res-img" class="res-img" alt="">
       <div class="result-num" id="res-num"></div>
       <div class="result-name" id="res-name"></div>
       <span class="rs-label">定義</span>
@@ -357,7 +357,9 @@ function showResult() {
   var card = document.getElementById('result-card');
   card.style.background = r.bg;
 
-  document.getElementById('res-img').src = r.img;
+  var img = document.getElementById('res-img');
+  img.removeAttribute('src');
+  img.src = r.img;
   document.getElementById('res-num').textContent = r.num;
   document.getElementById('res-num').style.color = r.color;
   document.getElementById('res-name').textContent = r.name;

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>タクヤ界隈10分類診断</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #060810;
+    font-family: 'Hiragino Sans', 'Yu Gothic', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+    overflow-x: hidden;
+  }
+
+  .orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(120px); pointer-events: none; z-index: 0;
+  }
+  .orb-1 { width: 500px; height: 500px; background: #4a00a0; top: -150px; left: -150px; opacity: 0.12; animation: drift 12s ease-in-out infinite; }
+  .orb-2 { width: 400px; height: 400px; background: #900030; bottom: -100px; right: -100px; opacity: 0.10; animation: drift 12s ease-in-out infinite reverse; }
+
+  @keyframes drift {
+    0%,100% { transform: translate(0,0); }
+    50% { transform: translate(30px,-20px); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes breathe {
+    0%,100% { opacity: 0.3; transform: scale(0.95); }
+    50%      { opacity: 1;   transform: scale(1.05); }
+  }
+  @keyframes blink {
+    0%,100% { opacity: 0.3; }
+    50%      { opacity: 1; }
+  }
+  @keyframes popIn {
+    0%   { opacity: 0; transform: scale(0.9); }
+    70%  { transform: scale(1.02); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .container { position: relative; z-index: 1; width: 100%; max-width: 420px; }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp 0.5s ease forwards; }
+
+  /* START */
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
+  .brand-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12)); }
+  .brand-line.r { background: linear-gradient(90deg, rgba(255,255,255,0.12), transparent); }
+  .brand-text { font-size: 11px; letter-spacing: 5px; color: #444; text-transform: uppercase; white-space: nowrap; }
+  .hero-eyebrow { font-size: 13px; color: #555; letter-spacing: 3px; margin-bottom: 12px; }
+  .hero-title { font-size: clamp(36px, 9vw, 52px); font-weight: 700; line-height: 1.2; color: #fff; margin-bottom: 6px; }
+  .hero-title span { background: linear-gradient(135deg, #c084fc, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-sub { font-size: 13px; color: #555; letter-spacing: 2px; margin-bottom: 32px; }
+
+  .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 28px; }
+  .type-pill { padding: 9px 12px; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); font-size: 12px; color: #666; }
+  .type-pill .num { color: #555; margin-right: 4px; }
+
+  .disclaimer { font-size: 11px; color: #444; text-align: center; line-height: 1.8; margin-bottom: 24px; }
+
+  .btn-start {
+    width: 100%; padding: 18px;
+    background: linear-gradient(135deg, #7c3aed, #db2777);
+    border: none; border-radius: 14px; color: #fff;
+    font-size: 16px; font-weight: 700; letter-spacing: 3px;
+    cursor: pointer; transition: all 0.25s;
+    box-shadow: 0 4px 20px rgba(124,58,237,0.2);
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,58,237,0.35); }
+
+  /* QUIZ */
+  .prog-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .prog-label { font-size: 12px; color: #444; letter-spacing: 2px; flex-shrink: 0; }
+  .prog-track { flex: 1; height: 2px; background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg,#7c3aed,#db2777); border-radius: 2px; transition: width 0.5s ease; }
+
+  .q-card { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 26px 22px; margin-bottom: 12px; }
+  .q-emoji { font-size: 28px; display: block; margin-bottom: 12px; }
+  .q-text { font-size: 18px; font-weight: 700; color: #eee; line-height: 1.6; }
+
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    width: 100%; padding: 14px 18px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; color: #bbb; font-size: 13px;
+    text-align: left; cursor: pointer; transition: all 0.2s; line-height: 1.5;
+  }
+  .opt-btn:hover:not(:disabled) { background: rgba(124,58,237,0.12); border-color: rgba(124,58,237,0.35); color: #fff; transform: translateX(4px); }
+  .opt-btn.chosen { background: rgba(124,58,237,0.2); border-color: #7c3aed; color: #fff; }
+
+  /* LOADING */
+  #loading-screen { text-align: center; padding: 80px 0; }
+  .loading-kanji { font-size: 64px; color: #fff; display: block; margin-bottom: 24px; animation: breathe 1.5s ease-in-out infinite; }
+  .loading-msg { font-size: 12px; letter-spacing: 5px; color: #555; animation: blink 1.2s ease-in-out infinite; }
+
+  /* RESULT */
+  .result-eyebrow { font-size: 11px; letter-spacing: 6px; color: #555; text-align: center; margin-bottom: 20px; text-transform: uppercase; }
+  .result-card { border-radius: 24px; padding: 36px 28px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.08); animation: popIn 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+  .result-num { font-size: 13px; letter-spacing: 4px; margin-bottom: 6px; opacity: 0.6; }
+  .result-name { font-size: 26px; font-weight: 700; margin-bottom: 26px; }
+
+  .rs-label { font-size: 10px; letter-spacing: 4px; opacity: 0.5; text-transform: uppercase; margin-bottom: 5px; display: block; }
+  .rs-text { font-size: 13px; color: rgba(255,255,255,0.85); line-height: 1.8; }
+  .divider { height: 1px; background: rgba(255,255,255,0.08); margin: 14px 0; }
+
+  .zankoku-block { padding: 14px 16px; background: rgba(0,0,0,0.35); border-radius: 10px; border-left: 2px solid #fff; margin-top: 4px; }
+  .zankoku-text { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.9); line-height: 1.75; }
+
+  .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .btn-action { padding: 13px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: #aaa; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+  .btn-action:hover { background: rgba(255,255,255,0.09); color: #fff; }
+
+  .btn-retry { width: 100%; padding: 15px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #777; font-size: 13px; letter-spacing: 3px; cursor: pointer; transition: all 0.2s; }
+  .btn-retry:hover { color: #fff; background: rgba(255,255,255,0.09); }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="container">
+
+  <div id="start-screen" class="screen active">
+    <div class="brand">
+      <div class="brand-line"></div>
+      <span class="brand-text">TAKUYA KAIWAI LAB</span>
+      <div class="brand-line r"></div>
+    </div>
+    <div class="hero-eyebrow">10の類型による</div>
+    <h1 class="hero-title">タクヤ界隈<br><span>10分類</span><br>診断</h1>
+    <p class="hero-sub">あなたはどのタクヤか</p>
+    <div class="type-grid">
+      <div class="type-pill"><span class="num">①</span>選ばれ待ちタクヤ</div>
+      <div class="type-pill"><span class="num">②</span>代替可能恐怖タクヤ</div>
+      <div class="type-pill"><span class="num">③</span>匂わせ復讐タクヤ</div>
+      <div class="type-pill"><span class="num">④</span>性的承認中毒タクヤ</div>
+      <div class="type-pill"><span class="num">⑤</span>理論武装タクヤ</div>
+      <div class="type-pill"><span class="num">⑥</span>被害者英雄タクヤ</div>
+      <div class="type-pill"><span class="num">⑦</span>本気出してないタクヤ</div>
+      <div class="type-pill"><span class="num">⑧</span>嫉妬観測タクヤ</div>
+      <div class="type-pill"><span class="num">⑨</span>一発逆転タクヤ</div>
+      <div class="type-pill"><span class="num">⑩</span>覚醒未練タクヤ</div>
+    </div>
+    <p class="disclaimer">この診断は風刺的・文学的なコンテンツです。<br>すべての男性に愛を込めて。</p>
+    <button class="btn-start" id="btn-start">診断する</button>
+  </div>
+
+  <div id="quiz-screen" class="screen">
+    <div class="prog-row">
+      <span class="prog-label" id="prog-label">Q1 / 7</span>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="q-card">
+      <span class="q-emoji" id="q-emoji"></span>
+      <div class="q-text" id="q-text"></div>
+    </div>
+    <div class="opts" id="opts"></div>
+  </div>
+
+  <div id="loading-screen" class="screen">
+    <span class="loading-kanji">拓</span>
+    <div class="loading-msg">ANALYZING YOUR TAKUYA...</div>
+  </div>
+
+  <div id="result-screen" class="screen">
+    <div class="result-eyebrow">診断結果</div>
+    <div class="result-card" id="result-card">
+      <div class="result-num" id="res-num"></div>
+      <div class="result-name" id="res-name"></div>
+      <span class="rs-label">定義</span>
+      <div class="rs-text" id="res-teigi"></div>
+      <div class="divider"></div>
+      <span class="rs-label">核心理</span>
+      <div class="rs-text" id="res-shinri"></div>
+      <div class="divider"></div>
+      <div class="zankoku-block" id="zankoku-block">
+        <span class="rs-label">残酷性</span>
+        <div class="zankoku-text" id="res-zankoku"></div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn-action">🐦 Xでシェア</button>
+      <button class="btn-action">📷 画像保存</button>
+    </div>
+    <button class="btn-retry" id="btn-retry">もう一度診断する</button>
+  </div>
+
+</div>
+
+<script>
+var questions = [
+  {
+    emoji: '\uD83D\uDCAD',
+    text: '\u6C17\u306B\u306A\u308B\u5B50\u306B\u3001\u6700\u8FD1\u30A2\u30AF\u30B7\u30E7\u30F3\u3092\u8D77\u3053\u3057\u305F\uFF1F',
+    options: [
+      { text: '\u3044\u3084\u3001\u307E\u3060\u5411\u3053\u3046\u304C\u4FFA\u306B\u6C17\u3065\u3044\u3066\u306A\u3044\u3060\u3051', scores: { machi:3, honki:1 } },
+      { text: '\u30B9\u30DA\u30C3\u30AF\u4E0A\u3052\u3066\u304B\u3089\u52D5\u304F\u4E88\u5B9A', scores: { ipatsu:3, honki:2 } },
+      { text: 'SNS\u3067\u3061\u3087\u3063\u3068\u533B\u308F\u305B\u3066\u308B', scores: { nioi:3 } },
+      { text: '\u30DE\u30C3\u30C1\u30F3\u30B0\u30A2\u30D7\u30EA\u306E\u3044\u3044\u306D\u6570\u304C\u4F38\u3073\u3066\u308B\u304B\u3089OK', scores: { seiteki:3 } },
+      { text: '\u305D\u3082\u305D\u3082\u604B\u611B\u306F\u69CB\u9020\u7684\u306B\u4E0D\u5747\u8861\u3060\u304B\u3089\u2026\u2026', scores: { riron:3 } }
+    ]
+  },
+  {
+    emoji: '\uD83D\uDC41',
+    text: '\u5143\u30AB\u30CE\u306EInstagram\u3001\u6700\u5F8C\u306B\u898B\u305F\u306E\u306F\u3044\u3064\uFF1F',
+    options: [
+      { text: '\u3055\u3063\u304D', scores: { shitto:3, nioi:1 } },
+      { text: '\u65B0\u3057\u3044\u5F7C\u6C0F\u306E\u30B9\u30DA\u30C3\u30AF\u78BA\u8A8D\u3059\u308B\u305F\u3081\u306B\u898B\u305F', scores: { daitai:3 } },
+      { text: '\u4FFA\u306E\u8FD1\u6CC1\u3092\u308F\u3056\u3068\u6D41\u308C\u308B\u3088\u3046\u306B\u6295\u7A3F\u3057\u3066\u304B\u3089\u898B\u305F', scores: { nioi:3 } },
+      { text: '\u604B\u611B\u306F\u5984\u60F3\u3060\u3068\u308F\u304B\u3063\u3066\u308B\u304B\u3089\u898B\u306A\u3044\u2026\u305F\u307E\u306B\u898B\u308B\u3051\u3069', scores: { kakusei:3, shitto:1 } },
+      { text: '\u898B\u306A\u3044\u3002\u3067\u3082\u30D5\u30A9\u30ED\u30EF\u30FC\u6570\u306F\u306A\u3093\u3068\u306A\u304F\u628A\u63E1\u3057\u3066\u308B', scores: { shitto:2, daitai:1 } }
+    ]
+  },
+  {
+    emoji: '\uD83E\uDEDE',
+    text: '\u306A\u3093\u3067\u30E2\u30C6\u306A\u3044\u3093\u3060\u308D\u3046\u3068\u601D\u3063\u305F\u3068\u304D\u3001\u6700\u521D\u306B\u6D6E\u304B\u3076\u306E\u306F\uFF1F',
+    options: [
+      { text: '\u5973\u5074\u306E\u898B\u308B\u76EE\u306E\u554F\u984C', scores: { machi:3 } },
+      { text: '\u5E74\u53CE\u3068\u985C\u9762\u5076\u5DEE\u5024\u306E\u76F8\u95A2', scores: { daitai:3, riron:1 } },
+      { text: '\u3053\u3093\u306A\u306B\u512A\u3057\u304F\u3057\u3066\u308B\u306E\u306B\u3001\u3068\u3044\u3046\u4E8B\u5B9F', scores: { higai:3 } },
+      { text: '\u793E\u4F1A\u69CB\u9020\u3068\u8CC7\u672C\u4E3B\u7FA9\u7684\u7537\u6027\u6027\u3078\u306E\u8A00\u53CA', scores: { riron:3 } },
+      { text: '\u672C\u6C17\u51FA\u3057\u3066\u306A\u3044\u3060\u3051\u3001\u3068\u3044\u3046\u78BA\u4FE1', scores: { honki:3 } }
+    ]
+  },
+  {
+    emoji: '\u2694',
+    text: '\u597D\u304D\u306A\u5B50\u306B\u300C\u597D\u307F\u306E\u30BF\u30A4\u30D7\u3058\u3083\u306A\u3044\u300D\u3068\u8A00\u308F\u308C\u305F\u3089\uFF1F',
+    options: [
+      { text: '\u307E\u3060\u672C\u5F53\u306E\u4FFA\u3092\u898B\u3066\u3044\u306A\u3044\u3068\u3044\u3046\u3053\u3068', scores: { machi:3 } },
+      { text: '\u4ED6\u306E\u7537\u3068\u6BD4\u8F03\u3055\u308C\u3066\u308B\u3093\u3060\u308D\u3046\u306A', scores: { daitai:3 } },
+      { text: 'SNS\u3067\u5145\u5B9F\u3057\u305F\u5199\u771F\u3092\u6295\u7A3F\u3059\u308B', scores: { nioi:3 } },
+      { text: '\u30DE\u30C3\u30C1\u30F3\u30B0\u30A2\u30D7\u30EA\u3092\u3059\u3050\u958B\u304F', scores: { seiteki:3 } },
+      { text: '\u4FFA\u307B\u3069\u8AA0\u5B9F\u306A\u7537\u3092\u888B\u306B\u3059\u308B\u3068\u306F\u3001\u3068\u601D\u3046', scores: { higai:3 } }
+    ]
+  },
+  {
+    emoji: '\uD83D\uDD25',
+    text: '\u53CB\u9054\u304C\u30A4\u30B1\u30E1\u30F3\u3068\u7D50\u5A5A\u3057\u305F\u5973\u3068\u98F2\u3093\u3067\u308B\u3068\u805E\u3044\u305F\u3002\u6B63\u76F4\u306A\u6C17\u6301\u3061\u306F\uFF1F',
+    options: [
+      { text: '\u3042\u3044\u3064\u306E\u3069\u3053\u304C\u3044\u3044\u3093\u3060\u308D\u3046\u3068\u672C\u6C17\u3067\u5206\u6790\u3059\u308B', scores: { daitai:2, shitto:2 } },
+      { text: '\u305D\u306E\u5834\u306B\u4FFA\u304C\u3044\u305F\u3089\u9055\u3063\u305F\u304B\u3082\u3068\u5C11\u3057\u601D\u3046', scores: { machi:2, kakusei:2 } },
+      { text: '\u81EA\u5206\u306E\u5E78\u305B\u6295\u7A3F\u306E\u30BF\u30A4\u30DF\u30F3\u30B0\u3092\u8003\u3048\u308B', scores: { nioi:3 } },
+      { text: '\u6210\u529F\u3057\u305F\u6681\u306B\u306F\u3053\u3046\u3044\u3046\u5973\u304C\u5BC4\u3063\u3066\u304F\u308B\u3068\u601D\u3046', scores: { ipatsu:3 } },
+      { text: '\u604B\u611B\u306A\u3093\u3066\u5984\u60F3\u2026\u2026\u3067\u3082\u3061\u3087\u3063\u3068\u3060\u3051\u7FA8\u307E\u3057\u3044', scores: { kakusei:3 } }
+    ]
+  },
+  {
+    emoji: '\u26A1',
+    text: '\u81EA\u5DF1\u6295\u8CC7\u3059\u308B\u3068\u3057\u305F\u3089\u3001\u4F55\u304B\u3089\u59CB\u3081\u308B\uFF1F',
+    options: [
+      { text: '\u7B4B\u30C8\u30EC\u3002\u30D0\u30BA\u308C\u3070\u8A71\u304C\u9055\u3063\u3066\u304F\u308B', scores: { ipatsu:3 } },
+      { text: '\u5E74\u53CE\u3092\u4E0A\u3052\u3066\u304B\u3089\u52D5\u304F', scores: { ipatsu:2, honki:1 } },
+      { text: '\u307E\u305A\u4ECA\u306F\u6642\u671F\u3058\u3083\u306A\u3044\u304B\u3089\u6E96\u5099\u671F\u9593', scores: { honki:3 } },
+      { text: '\u604B\u611B\u5DE5\u5B66\u3092\u8AAD\u307F\u8FBC\u3080', scores: { riron:3, seiteki:1 } },
+      { text: '\u30DE\u30C3\u30C1\u30F3\u30B0\u30A2\u30D7\u30EA\u306E\u30D7\u30ED\u30D5\u5199\u771F\u3092\u64AE\u308A\u76F4\u3059', scores: { seiteki:3 } }
+    ]
+  },
+  {
+    emoji: '\uD83E\uFAC0',
+    text: '\u300C\u512A\u3057\u3059\u304E\u308B\u3088\u306D\u300D\u3068\u8A00\u308F\u308C\u305F\u3089\u3001\u5FC3\u306E\u4E2D\u3067\u306F\uFF1F',
+    options: [
+      { text: '\u305D\u3046\u3060\u308D\u3001\u3067\u3082\u306A\u3093\u3067\u9078\u3070\u308C\u306A\u3044\u3093\u3060', scores: { higai:3 } },
+      { text: '\u3053\u306E\u512A\u3057\u3055\u306E\u4FA1\u5024\u304C\u308F\u304B\u308B\u4EBA\u9593\u306B\u51FA\u4F1A\u3063\u3066\u306A\u3044', scores: { machi:2, higai:2 } },
+      { text: '\u512A\u3057\u3055\u3088\u308A\u5E74\u53CE\u3067\u5224\u65AD\u3055\u308C\u3066\u308B\u306E\u77E5\u3063\u3066\u308B', scores: { daitai:2, riron:1 } },
+      { text: '\u512A\u3057\u3055\u306F\u6226\u7565\u3067\u306F\u306A\u3044\u306E\u306B\u3001\u3068\u601D\u3046', scores: { higai:2, riron:2 } },
+      { text: '\u69CB\u9020\u7684\u306A\u554F\u984C\u3068\u3057\u3066\u5206\u6790\u3059\u308B', scores: { riron:3 } }
+    ]
+  }
+];
+
+var RESULTS = {
+  machi:   { num:'①', name:'選ばれ待ちタクヤ',    color:'#c084fc', bg:'linear-gradient(135deg,#1e0040,#3b0070)', accent:'#e9d5ff', teigi:'選ばれる努力はしないが、選ばれない現実に傷つき続けるタクヤ。', shinri:'「本当の俺を見抜く女がまだ現れていない」と信じるタクヤ。', zankoku:'何もしていないことで、敗北を未確定に保つタクヤ。' },
+  daitai:  { num:'②', name:'代替可能恐怖タクヤ',  color:'#60a5fa', bg:'linear-gradient(135deg,#001a40,#003380)', accent:'#bfdbfe', teigi:'自分が他の男と交換可能だと知ってしまったタクヤ。', shinri:'スペック比較に怯えるタクヤ。', zankoku:'恋愛ではなく市場で自分を測るタクヤ。' },
+  nioi:    { num:'③', name:'匂わせ復讐タクヤ',    color:'#f472b6', bg:'linear-gradient(135deg,#2d001a,#5a0035)', accent:'#fbcfe8', teigi:'未練を隠しながら、幸せを演出して元に見せつけたいタクヤ。', shinri:'「俺はまだ価値がある」と証明したいタクヤ。', zankoku:'本当はまだ過去にいるタクヤ。' },
+  seiteki: { num:'④', name:'性的承認中毒タクヤ',  color:'#f97316', bg:'linear-gradient(135deg,#2d0f00,#5a1f00)', accent:'#fed7aa', teigi:'性的に求められることでしか自分を確認できないタクヤ。', shinri:'マッチ数＝存在証明のタクヤ。', zankoku:'女を人ではなくスコアにしてしまうタクヤ。' },
+  riron:   { num:'⑤', name:'理論武装タクヤ',      color:'#34d399', bg:'linear-gradient(135deg,#001a12,#003326)', accent:'#a7f3d0', teigi:'モテない理由を構造論で説明し続けるタクヤ。', shinri:'「これは個人の問題ではない」と言い切るタクヤ。', zankoku:'正しさと孤独を交換しているタクヤ。' },
+  higai:   { num:'⑥', name:'被害者英雄タクヤ',    color:'#fbbf24', bg:'linear-gradient(135deg,#1f1500,#3d2900)', accent:'#fde68a', teigi:'報われない優しさを誇りにしているタクヤ。', shinri:'「俺ほど誠実なタクヤはいない」と思っているタクヤ。', zankoku:'優しさを愛ではなく投資にしているタクヤ。' },
+  honki:   { num:'⑦', name:'本気出してないタクヤ',color:'#a78bfa', bg:'linear-gradient(135deg,#1a0d3d,#351a7a)', accent:'#ddd6fe', teigi:'本気を出せば選ばれると信じ続けるタクヤ。', shinri:'「今はタイミングじゃない」と言うタクヤ。', zankoku:'未来の自分を盾にして現在を逃げるタクヤ。' },
+  shitto:  { num:'⑧', name:'嫉妬観測タクヤ',      color:'#fb7185', bg:'linear-gradient(135deg,#2d000a,#5a0015)', accent:'#fecdd3', teigi:'他人の幸せを観測して自分を傷つけるタクヤ。', shinri:'元カノの現在地を追い続けるタクヤ。', zankoku:'自ら地獄を巡回するタクヤ。' },
+  ipatsu:  { num:'⑨', name:'一発逆転タクヤ',      color:'#38bdf8', bg:'linear-gradient(135deg,#001a2d,#00365a)', accent:'#bae6fd', teigi:'成功すれば女は自動的に寄ってくると信じるタクヤ。', shinri:'起業・筋トレ・バズで全回収を狙うタクヤ。', zankoku:'目的が成功ではなく「選ばれた証明」のタクヤ。' },
+  kakusei: { num:'⑩', name:'覚醒未練タクヤ',      color:'#94a3b8', bg:'linear-gradient(135deg,#0f1520,#1e2d40)', accent:'#e2e8f0', teigi:'構造を理解しているふりをしながら、まだ嫉妬しているタクヤ。', shinri:'「恋愛は幻想」と語るタクヤ。', zankoku:'理解と解放を混同しているタクヤ。' }
+};
+
+var current = 0;
+var scores = {};
+
+function resetScores() {
+  scores = { machi:0, daitai:0, nioi:0, seiteki:0, riron:0, higai:0, honki:0, shitto:0, ipatsu:0, kakusei:0 };
+}
+
+function showScreen(id) {
+  var all = document.querySelectorAll('.screen');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+  document.getElementById(id).classList.add('active');
+}
+
+function renderQuestion() {
+  var q = questions[current];
+  document.getElementById('prog-label').textContent = 'Q' + (current + 1) + ' / ' + questions.length;
+  document.getElementById('prog-fill').style.width = Math.round(current / questions.length * 100) + '%';
+  document.getElementById('q-emoji').textContent = q.emoji;
+  document.getElementById('q-text').textContent = q.text;
+
+  var optsEl = document.getElementById('opts');
+  optsEl.innerHTML = '';
+  for (var i = 0; i < q.options.length; i++) {
+    (function(opt) {
+      var btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = opt.text;
+      btn.onclick = function() { pickOption(opt); };
+      optsEl.appendChild(btn);
+    })(q.options[i]);
+  }
+}
+
+function pickOption(opt) {
+  var all = document.querySelectorAll('.opt-btn');
+  for (var i = 0; i < all.length; i++) all[i].disabled = true;
+
+  for (var k in opt.scores) {
+    if (opt.scores.hasOwnProperty(k)) scores[k] += opt.scores[k];
+  }
+
+  setTimeout(function() {
+    current++;
+    if (current < questions.length) {
+      renderQuestion();
+    } else {
+      showScreen('loading-screen');
+      setTimeout(showResult, 2000);
+    }
+  }, 400);
+}
+
+function showResult() {
+  var best = null, bestVal = -1;
+  for (var k in scores) {
+    if (scores[k] > bestVal) { bestVal = scores[k]; best = k; }
+  }
+  var r = RESULTS[best];
+
+  var card = document.getElementById('result-card');
+  card.style.background = r.bg;
+
+  document.getElementById('res-num').textContent = r.num;
+  document.getElementById('res-num').style.color = r.color;
+  document.getElementById('res-name').textContent = r.name;
+  document.getElementById('res-name').style.color = r.accent;
+  document.getElementById('res-teigi').textContent = r.teigi;
+  document.getElementById('res-shinri').textContent = r.shinri;
+  document.getElementById('res-zankoku').textContent = r.zankoku;
+  document.getElementById('zankoku-block').style.borderLeftColor = r.color;
+
+  showScreen('result-screen');
+}
+
+document.getElementById('btn-start').onclick = function() {
+  current = 0;
+  resetScores();
+  renderQuestion();
+  showScreen('quiz-screen');
+};
+
+document.getElementById('btn-retry').onclick = function() {
+  current = 0;
+  resetScores();
+  renderQuestion();
+  showScreen('quiz-screen');
+};
+</script>
+</body>
+</html>

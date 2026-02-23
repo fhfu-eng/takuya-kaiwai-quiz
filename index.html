@@ -113,6 +113,8 @@
   .rs-text { font-size: 13px; color: rgba(255,255,255,0.85); line-height: 1.8; }
   .divider { height: 1px; background: rgba(255,255,255,0.08); margin: 14px 0; }
 
+  .res-img { width: 100%; height: 220px; object-fit: cover; border-radius: 14px; margin-bottom: 20px; display: block; }
+
   .zankoku-block { padding: 14px 16px; background: rgba(0,0,0,0.35); border-radius: 10px; border-left: 2px solid #fff; margin-top: 4px; }
   .zankoku-text { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.9); line-height: 1.75; }
 
@@ -176,6 +178,7 @@
   <div id="result-screen" class="screen">
     <div class="result-eyebrow">診断結果</div>
     <div class="result-card" id="result-card">
+      <img id="res-img" class="res-img" src="" alt="">
       <div class="result-num" id="res-num"></div>
       <div class="result-name" id="res-name"></div>
       <span class="rs-label">定義</span>
@@ -280,16 +283,16 @@ var questions = [
 ];
 
 var RESULTS = {
-  machi:   { num:'①', name:'選ばれ待ちタクヤ',    color:'#c084fc', bg:'linear-gradient(135deg,#1e0040,#3b0070)', accent:'#e9d5ff', teigi:'選ばれる努力はしないが、選ばれない現実に傷つき続けるタクヤ。', shinri:'「本当の俺を見抜く女がまだ現れていない」と信じるタクヤ。', zankoku:'何もしていないことで、敗北を未確定に保つタクヤ。' },
-  daitai:  { num:'②', name:'代替可能恐怖タクヤ',  color:'#60a5fa', bg:'linear-gradient(135deg,#001a40,#003380)', accent:'#bfdbfe', teigi:'自分が他の男と交換可能だと知ってしまったタクヤ。', shinri:'スペック比較に怯えるタクヤ。', zankoku:'恋愛ではなく市場で自分を測るタクヤ。' },
-  nioi:    { num:'③', name:'匂わせ復讐タクヤ',    color:'#f472b6', bg:'linear-gradient(135deg,#2d001a,#5a0035)', accent:'#fbcfe8', teigi:'未練を隠しながら、幸せを演出して元に見せつけたいタクヤ。', shinri:'「俺はまだ価値がある」と証明したいタクヤ。', zankoku:'本当はまだ過去にいるタクヤ。' },
-  seiteki: { num:'④', name:'性的承認中毒タクヤ',  color:'#f97316', bg:'linear-gradient(135deg,#2d0f00,#5a1f00)', accent:'#fed7aa', teigi:'性的に求められることでしか自分を確認できないタクヤ。', shinri:'マッチ数＝存在証明のタクヤ。', zankoku:'女を人ではなくスコアにしてしまうタクヤ。' },
-  riron:   { num:'⑤', name:'理論武装タクヤ',      color:'#34d399', bg:'linear-gradient(135deg,#001a12,#003326)', accent:'#a7f3d0', teigi:'モテない理由を構造論で説明し続けるタクヤ。', shinri:'「これは個人の問題ではない」と言い切るタクヤ。', zankoku:'正しさと孤独を交換しているタクヤ。' },
-  higai:   { num:'⑥', name:'被害者英雄タクヤ',    color:'#fbbf24', bg:'linear-gradient(135deg,#1f1500,#3d2900)', accent:'#fde68a', teigi:'報われない優しさを誇りにしているタクヤ。', shinri:'「俺ほど誠実なタクヤはいない」と思っているタクヤ。', zankoku:'優しさを愛ではなく投資にしているタクヤ。' },
-  honki:   { num:'⑦', name:'本気出してないタクヤ',color:'#a78bfa', bg:'linear-gradient(135deg,#1a0d3d,#351a7a)', accent:'#ddd6fe', teigi:'本気を出せば選ばれると信じ続けるタクヤ。', shinri:'「今はタイミングじゃない」と言うタクヤ。', zankoku:'未来の自分を盾にして現在を逃げるタクヤ。' },
-  shitto:  { num:'⑧', name:'嫉妬観測タクヤ',      color:'#fb7185', bg:'linear-gradient(135deg,#2d000a,#5a0015)', accent:'#fecdd3', teigi:'他人の幸せを観測して自分を傷つけるタクヤ。', shinri:'元カノの現在地を追い続けるタクヤ。', zankoku:'自ら地獄を巡回するタクヤ。' },
-  ipatsu:  { num:'⑨', name:'一発逆転タクヤ',      color:'#38bdf8', bg:'linear-gradient(135deg,#001a2d,#00365a)', accent:'#bae6fd', teigi:'成功すれば女は自動的に寄ってくると信じるタクヤ。', shinri:'起業・筋トレ・バズで全回収を狙うタクヤ。', zankoku:'目的が成功ではなく「選ばれた証明」のタクヤ。' },
-  kakusei: { num:'⑩', name:'覚醒未練タクヤ',      color:'#94a3b8', bg:'linear-gradient(135deg,#0f1520,#1e2d40)', accent:'#e2e8f0', teigi:'構造を理解しているふりをしながら、まだ嫉妬しているタクヤ。', shinri:'「恋愛は幻想」と語るタクヤ。', zankoku:'理解と解放を混同しているタクヤ。' }
+  machi:   { num:'①', name:'選ばれ待ちタクヤ',    color:'#c084fc', bg:'linear-gradient(135deg,#1e0040,#3b0070)', accent:'#e9d5ff', teigi:'選ばれる努力はしないが、選ばれない現実に傷つき続けるタクヤ。', shinri:'「本当の俺を見抜く女がまだ現れていない」と信じるタクヤ。', zankoku:'何もしていないことで、敗北を未確定に保つタクヤ。', img:'images/IMG_6725.PNG' },
+  daitai:  { num:'②', name:'代替可能恐怖タクヤ',  color:'#60a5fa', bg:'linear-gradient(135deg,#001a40,#003380)', accent:'#bfdbfe', teigi:'自分が他の男と交換可能だと知ってしまったタクヤ。', shinri:'スペック比較に怯えるタクヤ。', zankoku:'恋愛ではなく市場で自分を測るタクヤ。', img:'images/IMG_6800.PNG' },
+  nioi:    { num:'③', name:'匂わせ復讐タクヤ',    color:'#f472b6', bg:'linear-gradient(135deg,#2d001a,#5a0035)', accent:'#fbcfe8', teigi:'未練を隠しながら、幸せを演出して元に見せつけたいタクヤ。', shinri:'「俺はまだ価値がある」と証明したいタクヤ。', zankoku:'本当はまだ過去にいるタクヤ。', img:'images/enemy.PNG' },
+  seiteki: { num:'④', name:'性的承認中毒タクヤ',  color:'#f97316', bg:'linear-gradient(135deg,#2d0f00,#5a1f00)', accent:'#fed7aa', teigi:'性的に求められることでしか自分を確認できないタクヤ。', shinri:'マッチ数＝存在証明のタクヤ。', zankoku:'女を人ではなくスコアにしてしまうタクヤ。', img:'images/IMG_6802.PNG' },
+  riron:   { num:'⑤', name:'理論武装タクヤ',      color:'#34d399', bg:'linear-gradient(135deg,#001a12,#003326)', accent:'#a7f3d0', teigi:'モテない理由を構造論で説明し続けるタクヤ。', shinri:'「これは個人の問題ではない」と言い切るタクヤ。', zankoku:'正しさと孤独を交換しているタクヤ。', img:'images/Hailuo_image_481805266013835265.jpg' },
+  higai:   { num:'⑥', name:'被害者英雄タクヤ',    color:'#fbbf24', bg:'linear-gradient(135deg,#1f1500,#3d2900)', accent:'#fde68a', teigi:'報われない優しさを誇りにしているタクヤ。', shinri:'「俺ほど誠実なタクヤはいない」と思っているタクヤ。', zankoku:'優しさを愛ではなく投資にしているタクヤ。', img:'images/takukya_moesyan1.png' },
+  honki:   { num:'⑦', name:'本気出してないタクヤ',color:'#a78bfa', bg:'linear-gradient(135deg,#1a0d3d,#351a7a)', accent:'#ddd6fe', teigi:'本気を出せば選ばれると信じ続けるタクヤ。', shinri:'「今はタイミングじゃない」と言うタクヤ。', zankoku:'未来の自分を盾にして現在を逃げるタクヤ。', img:'images/takuya \u30AB\u30FCb\u3043.png' },
+  shitto:  { num:'⑧', name:'嫉妬観測タクヤ',      color:'#fb7185', bg:'linear-gradient(135deg,#2d000a,#5a0015)', accent:'#fecdd3', teigi:'他人の幸せを観測して自分を傷つけるタクヤ。', shinri:'元カノの現在地を追い続けるタクヤ。', zankoku:'自ら地獄を巡回するタクヤ。', img:'images/IMG_7909.PNG' },
+  ipatsu:  { num:'⑨', name:'一発逆転タクヤ',      color:'#38bdf8', bg:'linear-gradient(135deg,#001a2d,#00365a)', accent:'#bae6fd', teigi:'成功すれば女は自動的に寄ってくると信じるタクヤ。', shinri:'起業・筋トレ・バズで全回収を狙うタクヤ。', zankoku:'目的が成功ではなく「選ばれた証明」のタクヤ。', img:'images/final-boss.JPG' },
+  kakusei: { num:'⑩', name:'覚醒未練タクヤ',      color:'#94a3b8', bg:'linear-gradient(135deg,#0f1520,#1e2d40)', accent:'#e2e8f0', teigi:'構造を理解しているふりをしながら、まだ嫉妬しているタクヤ。', shinri:'「恋愛は幻想」と語るタクヤ。', zankoku:'理解と解放を混同しているタクヤ。', img:'images/background.JPG' }
 };
 
 var current = 0;
@@ -354,6 +357,7 @@ function showResult() {
   var card = document.getElementById('result-card');
   card.style.background = r.bg;
 
+  document.getElementById('res-img').src = r.img;
   document.getElementById('res-num').textContent = r.num;
   document.getElementById('res-num').style.color = r.color;
   document.getElementById('res-name').textContent = r.name;
